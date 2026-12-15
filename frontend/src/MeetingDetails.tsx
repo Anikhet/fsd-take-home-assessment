@@ -1,5 +1,5 @@
-import { ComparisonTable } from "./ComparisonTable";
-import type { Meeting } from "./types";
+import { ComparisonTable } from "@/ComparisonTable";
+import type { Meeting } from "@/types";
 
 export function MeetingDetails({ meeting }: { meeting: Meeting }) {
 	return (

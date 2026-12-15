@@ -1,7 +1,7 @@
-import { Icon } from "./Icon";
-import { MeetingDetails } from "./MeetingDetails";
-import { SourceTag } from "./SourceTag";
-import type { Meeting } from "./types";
+import { Icon, IconLabel } from "@/Icon";
+import { MeetingDetails } from "@/MeetingDetails";
+import { SourceTag } from "@/SourceTag";
+import type { Meeting } from "@/types";
 
 function formatDate(isoDate: string): string {
 	// Read and print in UTC so that the viewer's timezone cannot move the date.
@@ -35,22 +35,19 @@ export function MeetingRow({ meeting }: { meeting: Meeting }) {
 					</span>
 					<span className="badges">
 						{fields.status.value === "cancelled" && (
-							<b className="badge cancelled">
-								<Icon name="cancelled" />
+							<IconLabel icon="cancelled" className="badge cancelled">
 								Cancelled
-							</b>
+							</IconLabel>
 						)}
 						{meeting.conflicts.length > 0 && (
-							<b className="badge conflict">
-								<Icon name="conflict" />
+							<IconLabel icon="conflict" className="badge conflict">
 								Conflict: {meeting.conflicts.join(", ")}
-							</b>
+							</IconLabel>
 						)}
 						{meeting.possible_duplicates.length > 0 && (
-							<b className="badge">
-								<Icon name="duplicate" />
+							<IconLabel icon="duplicate" className="badge">
 								Possible duplicate
-							</b>
+							</IconLabel>
 						)}
 						{meeting.sources.map((source) => (
 							<SourceTag key={source} source={source} />

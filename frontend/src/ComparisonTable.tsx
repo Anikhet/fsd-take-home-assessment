@@ -1,7 +1,7 @@
-import { Icon } from "./Icon";
-import { showValue, STATE_NAMES } from "./labels";
-import { SourceTag } from "./SourceTag";
-import type { Meeting, MergedField } from "./types";
+import { IconLabel } from "@/Icon";
+import { showValue, STATE_NAMES } from "@/labels";
+import { SourceTag } from "@/SourceTag";
+import type { Meeting, MergedField } from "@/types";
 
 /** One row for each field, and one column for each source record. */
 export function ComparisonTable({ meeting }: { meeting: Meeting }) {
@@ -50,10 +50,9 @@ function FieldRow({ name, field, records }: FieldRowProps) {
 				</td>
 			))}
 			<td>
-				<span className={`state state-${field.state}`}>
-					<Icon name={field.state} />
+				<IconLabel icon={field.state} className={`state state-${field.state}`}>
 					{STATE_NAMES[field.state]}
-				</span>
+				</IconLabel>
 				{field.conflict_scope === "within_source" && <small>between calendar entries</small>}
 			</td>
 		</tr>

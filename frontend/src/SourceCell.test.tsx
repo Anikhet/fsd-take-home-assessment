@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { SourceCell } from "./ComparisonTable";
-import type { MergedField } from "./types";
+import { SourceCell } from "@/ComparisonTable";
+import type { MergedField } from "@/types";
 
 const location: MergedField = {
 	value: "Zoom",

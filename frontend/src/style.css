@@ -26,7 +26,6 @@
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-tap-highlight-color: transparent;
 	scrollbar-gutter: stable;
-	interpolate-size: allow-keywords;
 }
 body {
 	margin: 0;
@@ -174,16 +173,12 @@ summary::-webkit-details-marker {
 }
 @media (prefers-reduced-motion: no-preference) {
 	.meetings > li > details::details-content {
-		block-size: 0;
-		overflow: clip;
 		opacity: 0;
 		transition:
-			block-size 250ms var(--ease-out),
 			opacity 200ms ease,
-			content-visibility 250ms allow-discrete;
+			content-visibility 200ms allow-discrete;
 	}
 	.meetings > li > details[open]::details-content {
-		block-size: auto;
 		opacity: 1;
 	}
 }
@@ -211,10 +206,13 @@ summary::-webkit-details-marker {
 	gap: 6px;
 	justify-content: flex-end;
 }
-.badge {
+.icon-label {
 	display: inline-flex;
-	gap: 4px;
+	gap: 6px;
 	align-items: center;
+}
+.badge {
+	gap: 4px;
 	padding: 2px 8px;
 	font-size: 0.75rem;
 	font-weight: 500;
@@ -236,18 +234,10 @@ summary::-webkit-details-marker {
 	border-style: dashed;
 }
 
-/* Source tags: category labels, a soft fill and no border, unlike status badges. */
-.source {
-	display: inline-flex;
-	gap: 4px;
-	align-items: center;
-	padding: 2px 8px;
-	font-size: 0.75rem;
-	font-weight: 500;
-	line-height: 1.5;
-	white-space: nowrap;
-	border: 1px solid transparent;
-	border-radius: 6px;
+/* Source tags are categories: a soft fill and no border, unlike status badges. */
+.source-crm,
+.source-calendar {
+	border-color: transparent;
 }
 .source-crm {
 	color: var(--color-crm-text);
@@ -257,15 +247,12 @@ summary::-webkit-details-marker {
 	color: var(--color-calendar-text);
 	background: var(--color-calendar-bg);
 }
-thead .source {
+thead .badge {
 	margin-inline-end: 2px;
 }
 
 /* Comparison states: quiet icon and word, except a conflict. */
 .state {
-	display: inline-flex;
-	gap: 6px;
-	align-items: center;
 	white-space: nowrap;
 	color: var(--color-text-secondary);
 }
@@ -362,9 +349,6 @@ pre {
 	border-radius: var(--radius);
 }
 .rejected h2 {
-	display: flex;
-	gap: 8px;
-	align-items: center;
 	color: var(--color-error-text);
 }
 .rejected ul {

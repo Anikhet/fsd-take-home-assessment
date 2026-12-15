@@ -1,4 +1,4 @@
-import type { MergedField, Source, Value } from "./types";
+import type { MergedField, Source, Value } from "@/types";
 
 export const SOURCE_NAMES: Record<Source, string> = { crm: "CRM", calendar: "Calendar" };
 

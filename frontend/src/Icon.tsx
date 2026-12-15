@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 // Paths from Lucide (https://lucide.dev, ISC license), inlined to avoid a dependency.
 const PATHS = {
 	crm: (
@@ -58,7 +60,9 @@ const PATHS = {
 	),
 };
 
-export function Icon({ name }: { name: keyof typeof PATHS }) {
+type IconName = keyof typeof PATHS;
+
+export function Icon({ name }: { name: IconName }) {
 	return (
 		<svg
 			className={`icon icon-${name}`}
@@ -72,5 +76,17 @@ export function Icon({ name }: { name: keyof typeof PATHS }) {
 		>
 			{PATHS[name]}
 		</svg>
+	);
+}
+
+type IconLabelProps = { icon: IconName; className?: string; children: ReactNode };
+
+/** An icon followed by its words. The icon is decorative: the words carry the meaning. */
+export function IconLabel({ icon, className, children }: IconLabelProps) {
+	return (
+		<span className={className ? `icon-label ${className}` : "icon-label"}>
+			<Icon name={icon} />
+			{children}
+		</span>
 	);
 }
