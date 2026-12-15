@@ -3,7 +3,15 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from .fields import RULES, Compare, any_conflict, read_calendar_fields, read_crm_fields
+from .fields import (
+    REMOTE_LOCATION,
+    RULES,
+    Compare,
+    any_conflict,
+    read_calendar_fields,
+    read_crm_fields,
+    unusable_fields,
+)
 from .match import Pairing, group_duplicates, pair_records
 from .models import (
     CalendarRecord,
@@ -17,6 +25,7 @@ from .models import (
     SourceRecord,
     SourceValue,
     Value,
+    record_ref,
 )
 
 
@@ -38,6 +47,7 @@ class RecordFields:
     source: Source
     record_id: str
     fields: dict[str, Value]
+    unusable: frozenset[str]  # fields whose value the parser could not read
 
 
 def build_meeting(pairing: Pairing) -> Meeting:
@@ -52,23 +62,25 @@ def build_meeting(pairing: Pairing) -> Meeting:
     if crm:
         sources.append("crm")
         records.append(SourceRecord(source="crm", record_id=crm.id, raw=crm.raw))
-        readable.append(RecordFields("crm", crm.id, read_crm_fields(crm)))
+        readable.append(RecordFields("crm", crm.id, read_crm_fields(crm), unusable_fields("crm", crm.issues)))
         issues.extend(crm.issues)
     if events:
         sources.append("calendar")
     for event in events:
         records.append(SourceRecord(source="calendar", record_id=event.id, raw=event.raw))
-        readable.append(RecordFields("calendar", event.id, read_calendar_fields(event)))
+        unusable = unusable_fields("calendar", event.issues)
+        readable.append(RecordFields("calendar", event.id, read_calendar_fields(event), unusable))
         issues.extend(event.issues)
 
     fields = {name: merge_field(name, readable) for name in RULES}
     return Meeting(
-        id=records[0].record_id,
+        id=record_ref(records[0].source, records[0].record_id),
         date=crm.date if crm else events[0].start.date(),
         sources=sources,
         fields=fields,
         conflicts=[name for name, field in fields.items() if field.state == "conflict"],
         possible_duplicates=[event.id for event in events] if len(events) > 1 else [],
+        warnings=find_warnings(fields),
         match=pairing.match,
         issues=issues,
         records=records,
@@ -87,18 +99,29 @@ def merge_field(name: str, records: list[RecordFields]) -> MergedField:
     """Keep every value of one field, choose one to display, and say whether they agree."""
     values: list[SourceValue] = []
     empty_in: list[str] = []
+    unusable_in: list[str] = []
     for record in records:
         if name not in record.fields:
             continue
         value = record.fields[name]
         if value is None:
-            empty_in.append(record.record_id)
+            ref = record_ref(record.source, record.record_id)
+            if name in record.unusable:
+                unusable_in.append(ref)
+            else:
+                empty_in.append(ref)
         else:
             values.append(SourceValue(source=record.source, record_id=record.record_id, value=value))
 
     if not values:
         return MergedField(
-            value=None, chosen_from=[], state="missing", conflict_scope=None, values=[], empty_in=empty_in
+            value=None,
+            chosen_from=[],
+            state="missing",
+            conflict_scope=None,
+            values=[],
+            empty_in=empty_in,
+            unusable_in=unusable_in,
         )
 
     rule = RULES[name]
@@ -106,11 +129,11 @@ def merge_field(name: str, records: list[RecordFields]) -> MergedField:
     if name == "attendees":
         # Duplicate events can list different people, so show everyone.
         displayed: Value = combine_lists(values)
-        chosen_from = [value.record_id for value in values]
+        chosen_from = [record_ref(value.source, value.record_id) for value in values]
     else:
         chosen = rule.choose(values)
         displayed = chosen.value
-        chosen_from = [chosen.record_id]
+        chosen_from = [record_ref(chosen.source, chosen.record_id)]
 
     return MergedField(
         value=displayed,
@@ -119,6 +142,7 @@ def merge_field(name: str, records: list[RecordFields]) -> MergedField:
         conflict_scope=find_conflict_scope(values, rule.compare) if state == "conflict" else None,
         values=values,
         empty_in=empty_in,
+        unusable_in=unusable_in,
     )
 
 
@@ -154,3 +178,21 @@ def combine_lists(values: list[SourceValue]) -> list[str]:
         if isinstance(value.value, list):
             combined.extend(item for item in value.value if item not in combined)
     return combined
+
+
+def find_warnings(fields: dict[str, MergedField]) -> list[str]:
+    """Flag a format and location that contradict each other when shown together.
+
+    Each field is merged on its own, so the format can come from one record and the location
+    from another. A physical location is not taken to mean in person, because hybrid meetings exist.
+    """
+    meeting_format = fields["format"].value
+    location = fields["location"].value
+    if not isinstance(location, str):
+        return []
+    remote = bool(REMOTE_LOCATION.search(location))
+    if meeting_format == "virtual" and not remote:
+        return [f"The format shown is virtual, but the location shown, {location}, is not a video call"]
+    if meeting_format == "in-person" and remote:
+        return [f"The format shown is in person, but the location shown, {location}, is a video call"]
+    return []

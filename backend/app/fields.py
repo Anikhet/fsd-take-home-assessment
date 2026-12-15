@@ -7,7 +7,7 @@ from datetime import datetime
 from itertools import combinations
 from typing import Any, Literal
 
-from .models import CalendarRecord, CrmRecord, Source, SourceValue, Value
+from .models import CalendarRecord, CrmRecord, Issue, Source, SourceValue, Value
 from .text import words_in
 
 Comparison = Literal["same", "compatible", "conflict"]
@@ -22,10 +22,45 @@ REMOTE_LOCATION = re.compile(
 
 # --- Reading: a field that a source does not have is left out. A blank field is None. ---
 
+# The raw field behind each displayed field, so that a value the parser threw away can be told
+# apart from one the source left blank.
+RAW_NAMES: dict[Source, dict[str, str]] = {
+    "crm": {
+        "title": "subject",
+        "date": "meeting_date",
+        "start": "meeting_time",
+        "status": "status",
+        "format": "meeting_type",
+        "location": "location",
+        "client": "client_name",
+        "company": "client_company",
+        "owner": "relationship_owner",
+        "notes": "notes",
+    },
+    "calendar": {
+        "title": "title",
+        "start": "start_time",
+        "end": "end_time",
+        "status": "status",
+        "location": "location",
+        "organizer": "organizer",
+        "attendees": "attendees",
+        "recurring": "is_recurring",
+        "description": "description",
+    },
+}
+
+
+def unusable_fields(source: Source, issues: tuple[Issue, ...]) -> frozenset[str]:
+    """The displayed fields whose raw value had an issue. Those left as None were thrown away."""
+    raw_with_issues = {issue.field for issue in issues}
+    return frozenset(name for name, raw in RAW_NAMES[source].items() if raw in raw_with_issues)
+
 
 def read_crm_fields(record: CrmRecord) -> dict[str, Value]:
     return {
         "title": record.title,
+        "date": record.date.isoformat(),
         "start": f"{record.time:%H:%M}" if record.time else None,
         "status": record.status,
         "format": record.format,
@@ -40,6 +75,7 @@ def read_crm_fields(record: CrmRecord) -> dict[str, Value]:
 def read_calendar_fields(event: CalendarRecord) -> dict[str, Value]:
     fields: dict[str, Value] = {
         "title": event.title,
+        "date": event.start.date().isoformat(),
         "start": f"{event.start:%H:%M}",
         "end": format_end(event.start, event.end),
         "status": event.status,
@@ -166,6 +202,7 @@ class Rule:
 
 RULES = {
     "title": Rule(may_differ, prefer_crm),
+    "date": Rule(must_be_equal, prefer_crm),
     "start": Rule(must_be_equal, prefer_calendar),
     "end": Rule(must_be_equal, prefer_calendar),
     "status": Rule(compare_statuses, choose_status),

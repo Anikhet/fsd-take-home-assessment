@@ -4,6 +4,16 @@ import type { Meeting } from "@/types";
 export function MeetingDetails({ meeting }: { meeting: Meeting }) {
 	return (
 		<div className="details">
+			{meeting.warnings.length > 0 && (
+				<>
+					<h3>Values that contradict each other</h3>
+					<ul>
+						{meeting.warnings.map((warning) => (
+							<li key={warning}>{warning}</li>
+						))}
+					</ul>
+				</>
+			)}
 			<ComparisonTable meeting={meeting} />
 			<MatchReasons meeting={meeting} />
 			{meeting.issues.length > 0 && <DataIssues issues={meeting.issues} />}
@@ -15,12 +25,18 @@ export function MeetingDetails({ meeting }: { meeting: Meeting }) {
 	);
 }
 
+const MATCH_HEADINGS: Record<Meeting["match"]["status"], string> = {
+	matched: "Why these records were matched",
+	ambiguous: "Why this was not matched: two records fit equally well",
+	possible_match: "Why this was not matched: the evidence is too weak",
+	unmatched: "Why this is in one source only",
+};
+
 function MatchReasons({ meeting }: { meeting: Meeting }) {
 	const duplicates = meeting.possible_duplicates;
-	const matched = meeting.match.rule !== "unmatched";
 	return (
 		<>
-			<h3>{matched ? "Why these records were matched" : "Why this is in one source only"}</h3>
+			<h3>{MATCH_HEADINGS[meeting.match.status]}</h3>
 			<ul>
 				{meeting.match.reasons.map((reason) => (
 					<li key={reason}>{reason}</li>

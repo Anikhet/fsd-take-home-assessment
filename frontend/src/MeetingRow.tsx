@@ -44,6 +44,21 @@ export function MeetingRow({ meeting }: { meeting: Meeting }) {
 								Conflict: {meeting.conflicts.join(", ")}
 							</IconLabel>
 						)}
+						{meeting.match.status === "ambiguous" && (
+							<IconLabel icon="conflict" className="badge conflict">
+								Ambiguous match
+							</IconLabel>
+						)}
+						{meeting.match.status === "possible_match" && (
+							<IconLabel icon="duplicate" className="badge">
+								Possible match
+							</IconLabel>
+						)}
+						{meeting.warnings.length > 0 && (
+							<IconLabel icon="error" className="badge conflict">
+								Check format and location
+							</IconLabel>
+						)}
 						{meeting.possible_duplicates.length > 0 && (
 							<IconLabel icon="duplicate" className="badge">
 								Possible duplicate

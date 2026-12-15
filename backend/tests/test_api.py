@@ -21,12 +21,12 @@ def test_lists_meetings_in_order(client):
 
 def test_filters_to_conflicts(client):
     ids = {m["id"] for m in client.get("/api/meetings?conflicts=true").json()}
-    assert ids == {"CRM-1002", "CRM-1004", "CRM-1005", "CRM-1009", "CRM-1016"}
+    assert ids == {"crm:CRM-1002", "crm:CRM-1004", "crm:CRM-1005", "crm:CRM-1009", "crm:CRM-1016"}
 
 
 def test_shows_which_record_supplied_each_value(client):
-    location = client.get("/api/meetings/CRM-1002").json()["fields"]["location"]
-    assert location["chosen_from"] == ["CAL-A2"]
+    location = client.get("/api/meetings/crm:CRM-1002").json()["fields"]["location"]
+    assert location["chosen_from"] == ["calendar:CAL-A2"]
     assert [(v["record_id"], v["source"]) for v in location["values"]] == [
         ("CRM-1002", "crm"),
         ("CAL-A2", "calendar"),

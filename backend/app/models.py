@@ -67,6 +67,14 @@ class CalendarRecord:
     raw: RawRecord
 
 
+def record_ref(source: Source, record_id: str) -> str:
+    """Name a record by its source and ID, such as "crm:CRM-1002".
+
+    The two sources choose IDs independently, so a bare ID could name a record in each.
+    """
+    return f"{source}:{record_id}"
+
+
 class SourceValue(BaseModel):
     source: Source
     record_id: str
@@ -79,16 +87,28 @@ ConflictScope = Literal["between_sources", "within_source"]
 
 class MergedField(BaseModel):
     value: Value  # the value to display
-    chosen_from: list[str]  # the records that supplied it
+    chosen_from: list[str]  # the records that supplied it, as record_ref values
     state: FieldState
     # "within_source" means the sources can agree, but one source disagrees with itself.
     conflict_scope: ConflictScope | None
     values: list[SourceValue]
-    empty_in: list[str]  # records that have this field but left it blank
+    empty_in: list[str]  # records that have this field but left it blank, as record_ref values
+    unusable_in: list[str]  # records whose value for this field could not be read, as record_ref values
+
+
+MatchStatus = Literal["matched", "ambiguous", "possible_match", "unmatched"]
 
 
 class Match(BaseModel):
+    """How a meeting's records were matched.
+
+    status: "matched" when the records were merged. "ambiguous" when two candidates fitted
+    equally well, so neither was merged. "possible_match" when a candidate fitted, but without
+    enough evidence to merge. "unmatched" when nothing fitted.
+    """
+
     rule: Literal["client_and_date", "owner_and_time", "unmatched"]
+    status: MatchStatus = "matched"
     reasons: list[str]
 
 
@@ -105,6 +125,7 @@ class Meeting(BaseModel):
     fields: dict[str, MergedField]
     conflicts: list[str]  # names of the fields in conflict
     possible_duplicates: list[str]  # calendar records grouped as one meeting
+    warnings: list[str]  # values shown together that contradict each other
     match: Match
     issues: list[Issue]
     records: list[SourceRecord]

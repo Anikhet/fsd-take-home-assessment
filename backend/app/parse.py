@@ -101,6 +101,15 @@ def read_crm_time(read: Reader) -> time | None:
             return datetime.strptime(text, layout).time()
         except ValueError:
             continue
+    # A 12-hour time such as "2pm" or "2:30 PM" has one clear reading, so repair it and report it.
+    compact = text.replace(" ", "").replace(".", "").upper()
+    for layout in ("%I%p", "%I:%M%p"):
+        try:
+            parsed = datetime.strptime(compact, layout).time()
+        except ValueError:
+            continue
+        read.note("meeting_time", f"12-hour time, read as {parsed:%H:%M}.")
+        return parsed
     read.note("meeting_time", "Not a valid time, so the value was ignored.")
     return None
 
@@ -176,18 +185,34 @@ def read_attendees(read: Reader) -> tuple[str, ...]:
 
 
 def parse_all(source: Source, raw_records: list[Any]) -> tuple[list[Any], list[RejectedRecord]]:
-    """Return the usable records, and the rejected ones with a reason."""
-    accepted: dict[str, CrmRecord | CalendarRecord] = {}
+    """Return the usable records, and the rejected ones with a reason.
+
+    If records share an ID, an exact copy is dropped and reported. Records that differ are all
+    rejected, because nothing says which is right, and keeping the first would let file order decide.
+    """
+    by_id: dict[str, list[CrmRecord | CalendarRecord]] = {}
     rejected: list[RejectedRecord] = []
     for raw in raw_records:
         try:
             record = parse_one(source, raw)
-            if record.id in accepted:
-                raise Unusable(f"{record.id} was already used by an earlier record")
-            accepted[record.id] = record
+            by_id.setdefault(record.id, []).append(record)
         except Unusable as error:
             rejected.append(reject(source, raw, reason=str(error)))
-    return list(accepted.values()), rejected
+
+    accepted: list[CrmRecord | CalendarRecord] = []
+    for record_id, records in by_id.items():
+        first, *others = records
+        if all(other.raw == first.raw for other in others):
+            accepted.append(first)
+            for copy in others:
+                rejected.append(
+                    reject(source, copy.raw, f"An exact copy of another record with the ID {record_id}")
+                )
+        else:
+            reason = f"{len(records)} different records use the ID {record_id}, so none can be trusted"
+            for record in records:
+                rejected.append(reject(source, record.raw, reason))
+    return accepted, rejected
 
 
 def parse_one(source: Source, raw: Any) -> CrmRecord | CalendarRecord:

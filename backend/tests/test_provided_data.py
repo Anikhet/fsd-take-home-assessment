@@ -57,13 +57,19 @@ def run(crm, calendar):
 def meetings():
     result, rejected = run(raw("crm_events.json"), raw("calendar_events.json"))
     assert rejected == []
-    return {m.id: m for m in result}
+    return by_first_record(result)
+
+
+def by_first_record(result):
+    """Key meetings by the bare ID of their first record, such as CRM-1002, to keep the answers short."""
+    return {m.records[0].record_id: m for m in result}
 
 
 def test_every_meeting_has_the_expected_records(meetings):
     expected = {crm_id: [crm_id, *events] for crm_id, events in MATCHED.items()}
     expected |= {record_id: [record_id] for record_id in CRM_ONLY | CALENDAR_ONLY}
-    assert {m.id: [r.record_id for r in m.records] for m in meetings.values()} == expected
+    assert {key: [r.record_id for r in m.records] for key, m in meetings.items()} == expected
+    assert all(m.id == f"{m.records[0].source}:{key}" for key, m in meetings.items())
 
 
 def test_every_source_record_appears_exactly_once(meetings):
@@ -76,8 +82,8 @@ def test_every_source_record_appears_exactly_once(meetings):
 
 def test_only_real_disagreements_are_conflicts(meetings):
     found = {
-        m.id: {name: [v.value for v in m.fields[name].values] for name in m.conflicts}
-        for m in meetings.values()
+        key: {name: [v.value for v in m.fields[name].values] for name in m.conflicts}
+        for key, m in meetings.items()
         if m.conflicts
     }
     assert found == CONFLICTS
@@ -91,7 +97,7 @@ def test_the_duplicated_event_conflicts_within_the_calendar(meetings):
 
 def test_duplicated_events_show_everyone_invited(meetings):
     attendees = meetings["CRM-1005"].fields["attendees"]
-    assert attendees.chosen_from == ["CAL-A5", "CAL-A6"]
+    assert attendees.chosen_from == ["calendar:CAL-A5", "calendar:CAL-A6"]
     assert attendees.value == [
         "james.wu@firma.com",
         "kevin.obrien@pinnaclegp.com",
@@ -120,4 +126,4 @@ def test_input_order_does_not_change_the_result(meetings):
     for seed in range(20):
         random.Random(seed).shuffle(crm)
         random.Random(seed + 100).shuffle(calendar)
-        assert {m.id: m for m in run(crm, calendar)[0]} == meetings
+        assert by_first_record(run(crm, calendar)[0]) == meetings
