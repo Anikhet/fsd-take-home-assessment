@@ -123,6 +123,7 @@ def merge_field(name: str, records: list[RecordFields]) -> MergedField:
 
 
 def find_state(values: list[SourceValue], compare: Compare) -> FieldState:
+    """A conflict anywhere wins. Otherwise one source means "single_source", else agree or compatible."""
     if any_conflict(values, compare):
         return "conflict"
     if len({value.source for value in values}) == 1:

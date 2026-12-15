@@ -41,6 +41,11 @@ class Pairing:
 
 
 def group_duplicates(events: list[CalendarRecord]) -> list[EventGroup]:
+    """Put each event in a group with every event it duplicates, directly or through another event.
+
+    When a new event duplicates events in several groups, those groups merge into one.
+    So if A duplicates B and B duplicates C, all three end up together.
+    """
     groups: list[EventGroup] = []
     for event in events:
         duplicates: EventGroup = []
