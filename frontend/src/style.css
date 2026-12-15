@@ -1,0 +1,391 @@
+/* Warm neutral greys (shadcn/ui's stone theme), softened: no pure white page, no near-black text.
+   Each hue has one meaning, always shown with an icon and a word, never color alone:
+   violet = CRM, sky = Calendar, amber = the sources disagree, red = a record could not be read.
+   Tints stay light: a pale fill, a soft border, dark text. */
+:root {
+	--color-text: #292524;
+	--color-text-secondary: #57534e;
+	--color-bg-page: #f5f5f4;
+	--color-bg-surface: #fcfcfb;
+	--color-bg-muted: #f0efed;
+	--color-border: #e7e5e4;
+	--color-border-strong: #d6d3d1;
+	--color-conflict-text: #92400e;
+	--color-conflict-bg: #fdf8ec;
+	--color-conflict-edge: #e3a857;
+	--color-conflict-border: #fde68a;
+	--color-error-text: #991b1b;
+	--color-crm-text: #5b21b6;
+	--color-crm-bg: #f5f3ff;
+	--color-calendar-text: #075985;
+	--color-calendar-bg: #f0f9ff;
+	--color-focus: #2563eb;
+	--radius: 10px;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-tap-highlight-color: transparent;
+	scrollbar-gutter: stable;
+	interpolate-size: allow-keywords;
+}
+body {
+	margin: 0;
+	font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+	color: var(--color-text);
+	background: var(--color-bg-page);
+}
+main {
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 40px 16px 64px;
+}
+h1 {
+	margin: 0 0 6px;
+	font-size: 1.75rem;
+	font-weight: 650;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+h2 {
+	margin: 0 0 4px;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+h3 {
+	margin: 24px 0 6px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+p {
+	max-width: 70ch;
+	text-wrap: pretty;
+}
+main > p {
+	margin: 0;
+	color: var(--color-text-secondary);
+}
+ul {
+	padding-inline-start: 20px;
+}
+:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* Filters: one segmented group, the selected filter filled. */
+.filters {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 28px 0 20px;
+	padding: 4px;
+	background: var(--color-bg-muted);
+	border-radius: var(--radius);
+}
+button {
+	padding: 6px 12px;
+	font: inherit;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-secondary);
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		scale 150ms var(--ease-out);
+}
+button[aria-pressed="true"] {
+	color: var(--color-text);
+	background: var(--color-bg-surface);
+	border-color: var(--color-border);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+@media (hover: hover) and (pointer: fine) {
+	button:not([aria-pressed="true"]):hover {
+		color: var(--color-text);
+	}
+	.meetings > li > details > summary:hover {
+		background: var(--color-bg-muted);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	button:not(:disabled):active {
+		scale: 0.96;
+	}
+}
+
+/* Meeting list: one card per meeting. */
+.meetings {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.meetings > li {
+	overflow: hidden;
+	background: var(--color-bg-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+}
+.meetings > li > details > summary {
+	display: grid;
+	grid-template-columns: 16px 110px minmax(0, 1fr) auto;
+	gap: 16px;
+	align-items: center;
+	padding: 14px 16px;
+	list-style: none;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color 150ms ease;
+}
+.meetings > li > details > summary:active {
+	background: var(--color-bg-muted);
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+.icon {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.125em;
+}
+.icon-chevron {
+	width: 16px;
+	height: 16px;
+	color: var(--color-text-secondary);
+	transition: rotate 200ms var(--ease-out);
+}
+.meetings > li > details[open] > summary > .icon-chevron {
+	rotate: 90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+	.icon-chevron {
+		transition: none;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.meetings > li > details::details-content {
+		block-size: 0;
+		overflow: clip;
+		opacity: 0;
+		transition:
+			block-size 250ms var(--ease-out),
+			opacity 200ms ease,
+			content-visibility 250ms allow-discrete;
+	}
+	.meetings > li > details[open]::details-content {
+		block-size: auto;
+		opacity: 1;
+	}
+}
+.when {
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-secondary);
+}
+.what {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--color-text-secondary);
+	font-size: 0.9375rem;
+}
+.what strong {
+	color: var(--color-text);
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+/* Badges: neutral unless they report a conflict. */
+.badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: flex-end;
+}
+.badge {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	padding: 2px 8px;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
+	color: var(--color-text-secondary);
+	background: var(--color-bg-surface);
+	border: 1px solid var(--color-border-strong);
+	border-radius: 6px;
+}
+.badge.conflict {
+	white-space: normal;
+	color: var(--color-conflict-text);
+	background: var(--color-conflict-bg);
+	border-color: var(--color-conflict-border);
+}
+.badge.cancelled {
+	background: transparent;
+	border-style: dashed;
+}
+
+/* Source tags: category labels, a soft fill and no border, unlike status badges. */
+.source {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	padding: 2px 8px;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.5;
+	white-space: nowrap;
+	border: 1px solid transparent;
+	border-radius: 6px;
+}
+.source-crm {
+	color: var(--color-crm-text);
+	background: var(--color-crm-bg);
+}
+.source-calendar {
+	color: var(--color-calendar-text);
+	background: var(--color-calendar-bg);
+}
+thead .source {
+	margin-inline-end: 2px;
+}
+
+/* Comparison states: quiet icon and word, except a conflict. */
+.state {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	white-space: nowrap;
+	color: var(--color-text-secondary);
+}
+.state-conflict {
+	padding: 1px 8px;
+	margin-inline-start: -8px;
+	font-weight: 500;
+	color: var(--color-conflict-text);
+	background: var(--color-bg-surface);
+	border: 1px solid var(--color-conflict-border);
+	border-radius: 6px;
+}
+
+/* Open meeting: comparison table and notes. */
+.details {
+	padding: 8px 16px 20px;
+	border-top: 1px solid var(--color-border);
+}
+.details ul {
+	margin: 0;
+	color: var(--color-text-secondary);
+	font-size: 0.9375rem;
+}
+.details summary {
+	margin-top: 24px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.scroll {
+	overflow-x: auto;
+}
+table {
+	width: 100%;
+	font-size: 0.875rem;
+	border-collapse: collapse;
+}
+th,
+td {
+	min-width: 90px;
+	padding: 9px 12px;
+	text-align: start;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+	border-bottom: 1px solid var(--color-border);
+}
+thead th {
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--color-text-secondary);
+}
+tbody th {
+	font-weight: 500;
+	color: var(--color-text-secondary);
+}
+tbody tr:last-child > * {
+	border-bottom: 0;
+}
+tr.conflict {
+	background: var(--color-conflict-bg);
+}
+tr.conflict > th {
+	color: var(--color-conflict-text);
+	box-shadow: inset 2px 0 0 var(--color-conflict-edge);
+}
+small {
+	display: block;
+	margin-top: 2px;
+	font-size: 0.8125rem;
+	color: var(--color-text-secondary);
+}
+.muted {
+	color: var(--color-text-secondary);
+	font-style: italic;
+}
+pre {
+	max-height: 360px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	margin: 8px 0 0;
+	padding: 12px 14px;
+	font: 0.8125rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	background: var(--color-bg-muted);
+	border-radius: 8px;
+}
+
+/* Records that could not be read. */
+.rejected {
+	margin-bottom: 20px;
+	padding: 14px 16px;
+	background: var(--color-bg-surface);
+	border: 1px solid var(--color-border);
+	border-inline-start: 2px solid var(--color-error-text);
+	border-radius: var(--radius);
+}
+.rejected h2 {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	color: var(--color-error-text);
+}
+.rejected ul {
+	margin: 0;
+	padding-inline-start: 44px;
+	color: var(--color-text-secondary);
+	font-size: 0.9375rem;
+}
+
+@media (max-width: 640px) {
+	main {
+		padding-top: 24px;
+	}
+	.meetings > li > details > summary {
+		grid-template-columns: 1fr;
+		gap: 6px;
+	}
+	.meetings > li > details > summary > .icon-chevron {
+		display: none;
+	}
+	.badges {
+		justify-content: flex-start;
+	}
+}
