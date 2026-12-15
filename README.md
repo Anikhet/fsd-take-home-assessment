@@ -104,5 +104,5 @@ I used Claude Code throughout. [AI_NOTES.md](AI_NOTES.md) covers what we brainst
 About 1 hour 30 minutes from start to finish. Claude Code wrote most of the code, while I directed and reviewed it.
 
 - **First 30 minutes: plan and build.** Worked out what the brief asks for, studied the data for likely matching and merging problems, made a plan, and built the first version.
-- **Next 55 minutes: review.** Looked for anything the AI had missed, checked edge cases, fixed bugs, and made the code simpler and less repetitive.
-- **Last 5 minutes: polish the page.** Made it easier to read.
+- **Next 50 minutes: review.** Looked for anything the AI had missed, checked edge cases, fixed bugs, and made the code easier to read.
+- **Last 10 minutes: improve the frontend.** Made the page easier to read, split it into small components, and removed repeated code.
